@@ -23,6 +23,7 @@ public class ControladorNoah : MonoBehaviour
     public EstadisticasPersonaje estadisticas;
 
     public ObjetivoGolpe objetivoGolpe;
+    public GameObject efectoMareo;
 
     [Header("Eventos")]
     public UnityEvent alAtacar;
@@ -131,7 +132,7 @@ public class ControladorNoah : MonoBehaviour
         else if (tiempoAtaque <= ventanaCombo) ataqueEnCola = true;
     }
 
-    // Las acciones se comparten con otros scripts, así que solo se activan
+    // Las acciones se comparten con otros scripts, asi que solo se activan
     private static void Activar(InputActionReference referencia, bool activar)
     {
         if (activar && referencia != null && referencia.action != null) referencia.action.Enable();
@@ -147,7 +148,7 @@ public class ControladorNoah : MonoBehaviour
         if (tiempoAtaque > 0f)
         {
             tiempoAtaque -= Time.deltaTime;
-            // si el ataque terminó, la espada deja de hacer daño
+            // si el ataque termino, la espada deja de hacer daño
             if (tiempoAtaque <= 0f)
             {
                 DesactivaArma();
@@ -176,7 +177,7 @@ public class ControladorNoah : MonoBehaviour
         // Mouse horizontal: gira Noah
         transform.Rotate(0f, mirar.x, 0f);
 
-        // Mouse vertical: sube o baja la cámara
+        // Mouse vertical: sube o baja la camara
         if (objetivoCamara != null)
         {
             anguloVertical += invertirY ? mirar.y : -mirar.y;
@@ -225,14 +226,14 @@ public class ControladorNoah : MonoBehaviour
             valor = 1f + (velocidadActual - velocidadCaminar) / Mathf.Max(0.01f, velocidadCorrer - velocidadCaminar);
 
         animator.SetFloat(hashVelocidad, valor, 0.1f, Time.deltaTime);
-        // Caminar hacia atrás (misma animacion pero hacia atras)
+        // Caminar hacia atras (misma animacion pero hacia atras)
         animator.SetFloat(hashDireccion, caminandoAtras && velocidadActual > 0.05f ? -1f : 1f);
         animator.SetBool(hashDefendiendo, Defendiendo);
     }
 
     private void Atacar()
     {
-        // Si pasó un rato desde el último golpe, el combo parte de nuevo con Ataque1
+        // Si paso un rato desde el ultimo golpe, el combo parte de nuevo con Ataque1
         if (Time.time - ultimoAtaque > duracionAtaque + 0.5f) siguienteEsAtaque2 = false;
         ultimoAtaque = Time.time;
 
@@ -280,6 +281,7 @@ public class ControladorNoah : MonoBehaviour
     IEnumerator _Marear(float duracion)
     {
         Mareado = true;
+        if (efectoMareo != null) efectoMareo.SetActive(true);
         tiempoAtaque = 0f;
         DesactivaArma();
         if (animator != null)
@@ -291,6 +293,7 @@ public class ControladorNoah : MonoBehaviour
         yield return new WaitForSeconds(duracion);
 
         Mareado = false;
+        if (efectoMareo != null) efectoMareo.SetActive(false);
         if (animator != null) animator.SetBool(hashMareado, false);
         rutinaMareo = null;
     }
@@ -300,6 +303,7 @@ public class ControladorNoah : MonoBehaviour
         if (Muerto) return;
         if (rutinaMareo != null) StopCoroutine(rutinaMareo);
         Mareado = false;
+        if (efectoMareo != null) efectoMareo.SetActive(false);
         if (animator != null) animator.SetBool(hashMareado, false);
         Muerto = true;
         velocidadActual = 0f;
@@ -313,7 +317,7 @@ public class ControladorNoah : MonoBehaviour
         }
     }
 
-    // Lo usan también MenuPausa y GestorJuego
+    // Lo usan tambien MenuPausa y GestorJuego
     public static void BloquearCursor(bool bloquear)
     {
         Cursor.lockState = bloquear ? CursorLockMode.Locked : CursorLockMode.None;

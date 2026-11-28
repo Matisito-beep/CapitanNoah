@@ -58,8 +58,14 @@ public class Recogible : MonoBehaviour
         }
         else
         {
-            // Si ya lleva el máximo de pociones, la deja en el suelo
-            if (inventario.AgregarPocion(1) == false) return;
+            // Si ya lleva el maximo de pociones, la deja en el suelo
+            if (inventario.AgregarPocion(1) == false)
+            {
+                // si está herido, se la toma al tiro; si no, la deja
+                EstadisticasPersonaje est = inventario.estadisticas;
+                if (est == null || est.saludActual >= est.estadisticasBase.salud) return;
+                est.Curar(inventario.curacionPocion);
+            }
         }
 
         if (sonidoRecoger != null)

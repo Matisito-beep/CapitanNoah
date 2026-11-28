@@ -20,11 +20,6 @@ public class EfectoCamaraGolpe : MonoBehaviour
     public float duracionEntrada = 0.06f;
     public float duracionSalida = 0.25f;
 
-    [Header("Pausa de impacto")]
-    public bool pausaImpacto = true;
-    
-    public float duracionPausa = 0.05f;
-
     private float fovBase;
     private Coroutine rutina;
 
@@ -50,32 +45,24 @@ public class EfectoCamaraGolpe : MonoBehaviour
         if (armaJugador != null) armaJugador.alGolpear.RemoveListener(AlGolpear);
         if (objetivoJugador != null) objetivoJugador.alSerGolpeado.RemoveListener(AlRecibirGolpe);
 
-        Time.timeScale = 1f;
         if (camaraJugador != null) camaraJugador.Lens.FieldOfView = fovBase;
     }
 
-    private void AlGolpear(ObjetivoGolpe golpeado) { ZoomGolpe(zoomAlGolpear, pausaImpacto); }
+    private void AlGolpear(ObjetivoGolpe golpeado) { ZoomGolpe(zoomAlGolpear); }
 
-    private void AlRecibirGolpe(float danio) { ZoomGolpe(zoomAlRecibir, false); }
+    private void AlRecibirGolpe(float danio) { ZoomGolpe(zoomAlRecibir); }
 
-    public void ZoomGolpe(float cantidad, bool conPausa)
+    public void ZoomGolpe(float cantidad)
     {
         if (camaraJugador == null || cantidad <= 0f) return;
         if (rutina != null) StopCoroutine(rutina);
-        rutina = StartCoroutine(_ZoomGolpe(cantidad, conPausa));
+        rutina = StartCoroutine(_ZoomGolpe(cantidad));
     }
 
-    IEnumerator _ZoomGolpe(float cantidad, bool conPausa)
+    IEnumerator _ZoomGolpe(float cantidad)
     {
         float fovObjetivo = fovBase - cantidad;
 
-        // Pausa de impacto
-        if (conPausa && duracionPausa > 0f)
-        {
-            Time.timeScale = 0.05f;
-            yield return new WaitForSecondsRealtime(duracionPausa);
-            Time.timeScale = 1f;
-        }
 
         // Acercar rápido
         float inicio = camaraJugador.Lens.FieldOfView;

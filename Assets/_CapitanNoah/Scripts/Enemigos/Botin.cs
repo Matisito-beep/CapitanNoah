@@ -1,8 +1,7 @@
 using UnityEngine;
 
 
-/// Al morir el zombie, puede soltar oro o una poción.
-/// Va en el prefab del zombie, junto a EstadisticasPersonaje.
+/// Al morir el zombie, puede soltar oro o una pocion.
 
 public class Botin : MonoBehaviour
 {
@@ -19,9 +18,17 @@ public class Botin : MonoBehaviour
     [Tooltip("Altura sobre el suelo donde aparece el botín.")]
     public float altura = 0.3f;
 
+    private InventarioJugador inventarioJugador;
+
     void Awake()
     {
         if (estadisticas == null) estadisticas = GetComponent<EstadisticasPersonaje>();
+    }
+
+    void Start()
+    {
+        GameObject jugador = GameObject.FindGameObjectWithTag("Player");
+        if (jugador != null) inventarioJugador = jugador.GetComponent<InventarioJugador>();
     }
 
     void OnEnable()
@@ -38,8 +45,10 @@ public class Botin : MonoBehaviour
     {
         Vector3 pos = transform.position + Vector3.up * altura;
 
-        // Primero se sortea la poción (más rara); si no sale, se sortea el oro
-        if (prefabPocion != null && Random.value < probabilidadPocion)
+    
+        bool pocionesLlenas = inventarioJugador != null && inventarioJugador.pociones >= inventarioJugador.maximoPociones;
+
+        if (prefabPocion != null && !pocionesLlenas && Random.value < probabilidadPocion)
             Instantiate(prefabPocion, pos, Quaternion.identity);
         else if (prefabOro != null && Random.value < probabilidadOro)
             Instantiate(prefabOro, pos, Quaternion.identity);
