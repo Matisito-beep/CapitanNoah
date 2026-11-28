@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 
 public class HUDJuego : MonoBehaviour
@@ -64,7 +65,47 @@ public class HUDJuego : MonoBehaviour
         if (textoRonda != null) textoRonda.text = "";
         if (textoAviso != null) textoAviso.text = "";
         OcultarMensaje();
+        if (barraJefe == null) CrearBarraJefe();
         if (barraJefe != null) barraJefe.SetActive(false);
+    }
+
+    // Si el HUD no tiene barra del jefe, se arma sola al empezar (arriba al centro)
+    private void CrearBarraJefe()
+    {
+        GameObject fondo = new GameObject("BarraJefe", typeof(RectTransform), typeof(Image));
+        fondo.transform.SetParent(transform, false);
+        RectTransform rtFondo = fondo.GetComponent<RectTransform>();
+        rtFondo.anchorMin = rtFondo.anchorMax = rtFondo.pivot = new Vector2(0.5f, 1f);
+        rtFondo.anchoredPosition = new Vector2(0f, -110f);
+        rtFondo.sizeDelta = new Vector2(760f, 30f);
+        fondo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.55f);
+
+        GameObject relleno = new GameObject("Relleno", typeof(RectTransform), typeof(Image));
+        relleno.transform.SetParent(fondo.transform, false);
+        RectTransform rtRelleno = relleno.GetComponent<RectTransform>();
+        rtRelleno.anchorMin = Vector2.zero;
+        rtRelleno.anchorMax = Vector2.one;
+        rtRelleno.pivot = new Vector2(0f, 0.5f);
+        rtRelleno.offsetMin = new Vector2(4f, 4f);
+        rtRelleno.offsetMax = new Vector2(-4f, -4f);
+        relleno.GetComponent<Image>().color = new Color(0.55f, 0.05f, 0.05f, 1f);
+
+        GameObject nombre = new GameObject("NombreJefe", typeof(RectTransform));
+        nombre.transform.SetParent(fondo.transform, false);
+        RectTransform rtNombre = nombre.GetComponent<RectTransform>();
+        rtNombre.anchorMin = rtNombre.anchorMax = rtNombre.pivot = new Vector2(0.5f, 1f);
+        rtNombre.anchoredPosition = new Vector2(0f, 42f);
+        rtNombre.sizeDelta = new Vector2(760f, 44f);
+        TextMeshProUGUI texto = nombre.AddComponent<TextMeshProUGUI>();
+        texto.fontSize = 30;
+        texto.fontStyle = FontStyles.Bold;
+        texto.alignment = TextAlignmentOptions.Center;
+        texto.color = Color.white;
+        texto.raycastTarget = false;
+
+        barraJefe = fondo;
+        rellenoJefe = rtRelleno;
+        textoJefe = texto;
     }
 
     void OnDestroy()

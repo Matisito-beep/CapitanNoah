@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
 
-// AUN NO SE USA, la pelea final aun no esta terminada :(
+// Pelea con el jefe final (el gemelo oscuro del Capitan). Va en ZonaJefe.
 [RequireComponent(typeof(Collider))]
 public class PeleaJefe : MonoBehaviour
 {
