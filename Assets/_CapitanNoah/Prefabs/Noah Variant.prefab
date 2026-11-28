@@ -138,15 +138,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControladorNoah
   velocidadCaminar: 2.5
-  velocidadCorrer: 5.5
+  velocidadCorrer: 3.5
   velocidadDefendiendo: 0
+  velocidadAtras: 1.5
+  velocidadLateral: 2
   aceleracion: 12
-  suavizadoGiro: 0.1
   gravedad: -20
-  duracionAtaque: 0.8
+  duracionAtaque: 0.6
+  armaActual: {fileID: 0}
+  estadisticas: {fileID: 0}
+  objetivoGolpe: {fileID: 0}
+  objetivoCamara: {fileID: 0}
+  sensibilidadMouse: 0.15
+  invertirY: 0
+  anguloMinimo: -25
+  anguloMaximo: 40
+  accionMirar: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   accionMover: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   accionCorrer: {fileID: -7471211009204490832, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   accionAtacar: {fileID: 1120369429361536294, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   accionDefender: {fileID: -883997837192415741, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   animator: {fileID: 0}
-  camara: {fileID: 0}

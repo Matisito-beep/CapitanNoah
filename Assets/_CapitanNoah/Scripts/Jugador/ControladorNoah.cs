@@ -1,86 +1,137 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Movimiento en tercera persona del Capitán Noah.
-/// Las teclas se configuran en Assets/InputSystem_Actions (mapa Player)
-/// y se asignan arrastrando cada acción a los campos de "Controles":
-/// - Move: moverse (relativo a la cámara)
-/// - Sprint: correr
-/// - Attack: atacar (alterna Ataque1 y Ataque2)
-/// - Defend: defenderse con el escudo (mantener)
-/// Por ahora el ataque solo reproduce la animación; el daño se agrega en el paso de combate.
-/// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class ControladorNoah : MonoBehaviour
 {
     [Header("Movimiento")]
     [SerializeField] private float velocidadCaminar = 2.5f;
     [SerializeField] private float velocidadCorrer = 5.5f;
-    [Tooltip("Velocidad mientras se defiende con el escudo (0 = quieto).")]
     [SerializeField] private float velocidadDefendiendo = 0f;
-    [Tooltip("Qué tan rápido acelera y frena (m/s por segundo).")]
+    [SerializeField] private float velocidadAtras = 1.5f;
+    [SerializeField] private float velocidadLateral = 2f;
     [SerializeField] private float aceleracion = 12f;
-    [Tooltip("Tiempo que tarda en girar hacia la dirección de movimiento.")]
-    [SerializeField] private float suavizadoGiro = 0.1f;
     [SerializeField] private float gravedad = -20f;
 
     [Header("Combate")]
-    [Tooltip("Duración de cada ataque en segundos ")]
-    [SerializeField] private float duracionAtaque = 0.8f;
+    [SerializeField] private float duracionAtaque = 0.6f;
+    [SerializeField] private float ventanaCombo = 0.35f;
+    [SerializeField] private bool girarAlAtacar = true;
+    public Arma armaActual;
+    public EstadisticasPersonaje estadisticas;
 
-    [Header("Controles")]
+    public ObjetivoGolpe objetivoGolpe;
+
+    [Header("Eventos")]
+    public UnityEvent alAtacar;
+
+    [Header("Camara")]
+    [SerializeField] private Transform objetivoCamara;
+    [SerializeField] private float sensibilidadMouse = 0.15f;
+    [SerializeField] private bool invertirY = false;
+    [SerializeField] private float anguloMinimo = -25f;
+    [SerializeField] private float anguloMaximo = 40f;
+
+    [Header("Controles (arrastrar desde InputSystem_Actions → Player)")]
+    [SerializeField] private InputActionReference accionMirar;
     [SerializeField] private InputActionReference accionMover;
     [SerializeField] private InputActionReference accionCorrer;
     [SerializeField] private InputActionReference accionAtacar;
     [SerializeField] private InputActionReference accionDefender;
 
-    [Header("Referencias")]
+    [Header("Referencias (se buscan solas si quedan vacías)")]
     [SerializeField] private Animator animator;
-    [SerializeField] private Transform camara;
 
-    
+   
     public bool ControlActivo { get; set; } = true;
     public bool Defendiendo { get; private set; }
     public bool Atacando => tiempoAtaque > 0f;
     public bool Muerto { get; private set; }
+    public bool Mareado { get; private set; }
 
     private CharacterController controlador;
     private float velocidadActual;
-    private float velocidadGiro;
+    private Vector3 direccionMovimiento;
+    private float anguloVertical;
+    private bool caminandoAtras;
     private float velocidadVertical;
     private float tiempoAtaque;
+    private bool ataqueEnCola;
+    private float ultimoAtaque = -10f;
     private bool siguienteEsAtaque2;
 
     private static readonly int hashVelocidad = Animator.StringToHash("Velocidad");
+    private static readonly int hashDireccion = Animator.StringToHash("Direccion");
     private static readonly int hashAtaque1 = Animator.StringToHash("Ataque1");
     private static readonly int hashAtaque2 = Animator.StringToHash("Ataque2");
     private static readonly int hashDefendiendo = Animator.StringToHash("Defendiendo");
     private static readonly int hashGolpe = Animator.StringToHash("Golpe");
     private static readonly int hashMuerto = Animator.StringToHash("Muerto");
+    private static readonly int hashMareado = Animator.StringToHash("Mareado");
+    private Coroutine rutinaMareo;
 
     private void Awake()
     {
         controlador = GetComponent<CharacterController>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false;
+        if (estadisticas == null) estadisticas = GetComponent<EstadisticasPersonaje>();
+        if (objetivoGolpe == null) objetivoGolpe = GetComponent<ObjetivoGolpe>();
     }
 
     private void Start()
     {
-        if (camara == null && Camera.main != null) camara = Camera.main.transform;
         BloquearCursor(true);
     }
 
     private void OnEnable()
     {
+        Activar(accionMirar, true);
         Activar(accionMover, true);
         Activar(accionCorrer, true);
         Activar(accionAtacar, true);
         Activar(accionDefender, true);
+
+        
+        if (accionAtacar != null && accionAtacar.action != null)
+            accionAtacar.action.started += AlPresionarAtacar;
+
+         
+        if (estadisticas != null)
+        {
+            estadisticas.eventos.alRecibirDanio.AddListener(RecibirGolpe);
+            estadisticas.eventos.alMorir.AddListener(Morir);
+        }
+        if (objetivoGolpe != null)
+            objetivoGolpe.alSerMareado.AddListener(Marear);
     }
 
-    // Las acciones se comparten con otros scripts, así que solo se activan (nunca se desactivan aquí).
+    private void OnDisable()
+    {
+        if (accionAtacar != null && accionAtacar.action != null)
+            accionAtacar.action.started -= AlPresionarAtacar;
+
+        if (estadisticas != null)
+        {
+            estadisticas.eventos.alRecibirDanio.RemoveListener(RecibirGolpe);
+            estadisticas.eventos.alMorir.RemoveListener(Morir);
+        }
+        if (objetivoGolpe != null)
+            objetivoGolpe.alSerMareado.RemoveListener(Marear);
+    }
+
+    private void AlPresionarAtacar(InputAction.CallbackContext context)
+    {
+        if (!ControlActivo || Muerto || Mareado || Defendiendo) return;
+
+        if (!Atacando) Atacar();
+        // Clic durante el final del golpe, el siguiente queda "en cola" y sale apenas termine
+        else if (tiempoAtaque <= ventanaCombo) ataqueEnCola = true;
+    }
+
+    // Las acciones se comparten con otros scripts, así que solo se activan
     private static void Activar(InputActionReference referencia, bool activar)
     {
         if (activar && referencia != null && referencia.action != null) referencia.action.Enable();
@@ -91,48 +142,66 @@ public class ControladorNoah : MonoBehaviour
         return referencia != null && referencia.action != null && referencia.action.IsPressed();
     }
 
-    private static bool RecienPresionado(InputActionReference referencia)
-    {
-        return referencia != null && referencia.action != null && referencia.action.WasPressedThisFrame();
-    }
-
     private void Update()
     {
-        // Esc libera el mouse (temporal, hasta tener menú de pausa).
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            BloquearCursor(false);
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
-            BloquearCursor(true);
+        if (tiempoAtaque > 0f)
+        {
+            tiempoAtaque -= Time.deltaTime;
+            // si el ataque terminó, la espada deja de hacer daño
+            if (tiempoAtaque <= 0f)
+            {
+                DesactivaArma();
+                if (ataqueEnCola && ControlActivo && !Muerto && !Mareado) Atacar();
+                ataqueEnCola = false;
+            }
+        }
 
-        if (tiempoAtaque > 0f) tiempoAtaque -= Time.deltaTime;
-
-        bool puedeActuar = ControlActivo && !Muerto;
+        bool puedeActuar = ControlActivo && !Muerto && !Mareado;
         Vector2 entrada = puedeActuar && accionMover != null && accionMover.action != null
             ? accionMover.action.ReadValue<Vector2>()
             : Vector2.zero;
         Defendiendo = puedeActuar && !Atacando && Presionado(accionDefender);
+        if (estadisticas != null) estadisticas.defendiendo = Defendiendo;
 
-        if (puedeActuar && !Defendiendo && !Atacando && RecienPresionado(accionAtacar))
-            Atacar();
-
+        if (puedeActuar && (girarAlAtacar || !Atacando) && Cursor.lockState == CursorLockMode.Locked) Mirar();
         Mover(entrada);
         ActualizarAnimator();
     }
 
+    private void Mirar()
+    {
+        if (accionMirar == null || accionMirar.action == null) return;
+        Vector2 mirar = accionMirar.action.ReadValue<Vector2>() * sensibilidadMouse;
+
+        // Mouse horizontal: gira Noah
+        transform.Rotate(0f, mirar.x, 0f);
+
+        // Mouse vertical: sube o baja la cámara
+        if (objetivoCamara != null)
+        {
+            anguloVertical += invertirY ? mirar.y : -mirar.y;
+            anguloVertical = Mathf.Clamp(anguloVertical, anguloMinimo, anguloMaximo);
+            objetivoCamara.localRotation = Quaternion.Euler(anguloVertical, 0f, 0f);
+        }
+    }
+
     private void Mover(Vector2 entrada)
     {
-        Vector3 direccion = DireccionRelativaACamara(entrada);
         float velocidadObjetivo = 0f;
 
-        if (direccion.sqrMagnitude > 0.0001f && !Atacando)
+        if (entrada.sqrMagnitude > 0.01f && !Atacando)
         {
-            if (Defendiendo) velocidadObjetivo = velocidadDefendiendo;
-            else velocidadObjetivo = Presionado(accionCorrer) ? velocidadCorrer : velocidadCaminar;
-            velocidadObjetivo *= Mathf.Clamp01(direccion.magnitude);
+            //  W adelante, S atrás, A/D a los lados
+            Vector3 direccion = transform.forward * entrada.y + transform.right * entrada.x;
+            direccionMovimiento = Vector3.ClampMagnitude(direccion, 1f).normalized;
+            caminandoAtras = entrada.y < -0.1f;
 
-            float anguloObjetivo = Mathf.Atan2(direccion.x, direccion.z) * Mathf.Rad2Deg;
-            float angulo = Mathf.SmoothDampAngle(transform.eulerAngles.y, anguloObjetivo, ref velocidadGiro, suavizadoGiro);
-            transform.rotation = Quaternion.Euler(0f, angulo, 0f);
+            if (Defendiendo) velocidadObjetivo = velocidadDefendiendo;
+            else if (caminandoAtras) velocidadObjetivo = velocidadAtras;
+            else if (entrada.y > 0.1f) velocidadObjetivo = Presionado(accionCorrer) ? velocidadCorrer : velocidadCaminar;
+            else velocidadObjetivo = velocidadLateral;
+
+            velocidadObjetivo *= Mathf.Clamp01(entrada.magnitude);
         }
 
         velocidadActual = Mathf.MoveTowards(velocidadActual, velocidadObjetivo, aceleracion * Time.deltaTime);
@@ -140,30 +209,15 @@ public class ControladorNoah : MonoBehaviour
         if (controlador.isGrounded && velocidadVertical < 0f) velocidadVertical = -2f;
         else velocidadVertical += gravedad * Time.deltaTime;
 
-        Vector3 movimiento = transform.forward * velocidadActual + Vector3.up * velocidadVertical;
+        Vector3 movimiento = direccionMovimiento * velocidadActual + Vector3.up * velocidadVertical;
         controlador.Move(movimiento * Time.deltaTime);
-    }
-
-    private Vector3 DireccionRelativaACamara(Vector2 entrada)
-    {
-        if (entrada.sqrMagnitude < 0.01f) return Vector3.zero;
-
-        Vector3 adelante = camara != null ? camara.forward : Vector3.forward;
-        Vector3 derecha = camara != null ? camara.right : Vector3.right;
-        adelante.y = 0f;
-        derecha.y = 0f;
-        adelante.Normalize();
-        derecha.Normalize();
-
-        Vector3 direccion = adelante * entrada.y + derecha * entrada.x;
-        return Vector3.ClampMagnitude(direccion, 1f);
     }
 
     private void ActualizarAnimator()
     {
         if (animator == null) return;
 
-        // 0 = quieto, 1 = caminando, 2 = corriendo (umbrales del Blend Tree).
+        // 0 = quieto, 1 = caminando, 2 = corriendo
         float valor;
         if (velocidadActual <= velocidadCaminar)
             valor = velocidadCaminar > 0f ? velocidadActual / velocidadCaminar : 0f;
@@ -171,34 +225,96 @@ public class ControladorNoah : MonoBehaviour
             valor = 1f + (velocidadActual - velocidadCaminar) / Mathf.Max(0.01f, velocidadCorrer - velocidadCaminar);
 
         animator.SetFloat(hashVelocidad, valor, 0.1f, Time.deltaTime);
+        // Caminar hacia atrás (misma animacion pero hacia atras)
+        animator.SetFloat(hashDireccion, caminandoAtras && velocidadActual > 0.05f ? -1f : 1f);
         animator.SetBool(hashDefendiendo, Defendiendo);
     }
 
     private void Atacar()
     {
+        // Si pasó un rato desde el último golpe, el combo parte de nuevo con Ataque1
+        if (Time.time - ultimoAtaque > duracionAtaque + 0.5f) siguienteEsAtaque2 = false;
+        ultimoAtaque = Time.time;
+
         tiempoAtaque = duracionAtaque;
         velocidadActual = 0f;
         if (animator != null) animator.SetTrigger(siguienteEsAtaque2 ? hashAtaque2 : hashAtaque1);
         siguienteEsAtaque2 = !siguienteEsAtaque2;
+        alAtacar.Invoke();
     }
 
-    
-    public void RecibirGolpe()
+    // ANIMATION EVENTS 
+
+    public void ActivaArma()
+    {
+        if (armaActual == null) return;
+        armaActual.SetDanioActivo(true);
+    }
+
+    public void DesactivaArma()
+    {
+        if (armaActual == null) return;
+        armaActual.SetDanioActivo(false);
+    }
+
+    // REACCIONES A LA VIDA 
+
+    public void RecibirGolpe(float danio)
     {
         if (Muerto || animator == null) return;
+        // Si se cubre con el escudo o ya está mareado, no se interrumpe esa animación
+        if (Defendiendo || Mareado) return;
+
+        tiempoAtaque = 0f;
+        DesactivaArma();
         animator.SetTrigger(hashGolpe);
     }
 
-   
+    public void Marear(float duracion)
+    {
+        if (Muerto || duracion <= 0f) return;
+        if (rutinaMareo != null) StopCoroutine(rutinaMareo);
+        rutinaMareo = StartCoroutine(_Marear(duracion));
+    }
+
+    IEnumerator _Marear(float duracion)
+    {
+        Mareado = true;
+        tiempoAtaque = 0f;
+        DesactivaArma();
+        if (animator != null)
+        {
+            animator.ResetTrigger(hashGolpe);
+            animator.SetBool(hashMareado, true);
+        }
+
+        yield return new WaitForSeconds(duracion);
+
+        Mareado = false;
+        if (animator != null) animator.SetBool(hashMareado, false);
+        rutinaMareo = null;
+    }
+
     public void Morir()
     {
         if (Muerto) return;
+        if (rutinaMareo != null) StopCoroutine(rutinaMareo);
+        Mareado = false;
+        if (animator != null) animator.SetBool(hashMareado, false);
         Muerto = true;
         velocidadActual = 0f;
-        if (animator != null) animator.SetBool(hashMuerto, true);
+        tiempoAtaque = 0f;
+        Defendiendo = false;
+        DesactivaArma();
+        if (animator != null)
+        {
+            animator.SetBool(hashDefendiendo, false);
+            animator.SetBool(hashMuerto, true);
+        }
     }
 
-    private static void BloquearCursor(bool bloquear)
+    // Lo usan también MenuPausa y GestorJuego
+    public static void BloquearCursor(bool bloquear)
     {
         Cursor.lockState = bloquear ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !bloquear;

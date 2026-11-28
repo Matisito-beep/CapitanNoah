@@ -1,0 +1,129 @@
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Events;
+
+// AUN NO SE USA, la pelea final aun no esta terminada :(
+[RequireComponent(typeof(Collider))]
+public class PeleaJefe : MonoBehaviour
+{
+    [Header("Jefe")]
+    
+    public GameObject prefabJefe;
+    public Transform puntoAparicion;
+    public GameObject efectoAparicion;
+    public string nombreJefe = "El Zombie Rey";
+
+    [Header("Arena")]
+    public GestorRondas gestorRondas;
+   
+    public string zonaArena = "Arena";
+    
+    public GameObject[] cerrarAlEntrar;
+    
+    public bool matarZombiesAlGanar = true;
+
+    [Header("Referencias")]
+    public HUDJuego hud;
+
+    [Header("Estado")]
+    public bool comenzada = false;
+    public bool terminada = false;
+    public EstadisticasPersonaje jefe;
+
+    [Header("Configuracion Eventos")]
+    public Eventos eventos;
+
+    void Awake()
+    {
+        GetComponent<Collider>().isTrigger = true;
+        if (gestorRondas == null) gestorRondas = FindFirstObjectByType<GestorRondas>();
+        if (hud == null) hud = FindFirstObjectByType<HUDJuego>();
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (comenzada) return;
+        if (other.GetComponentInParent<InventarioJugador>() == null) return;
+        ComenzarPelea();
+    }
+
+    public void ComenzarPelea()
+    {
+        if (comenzada) return;
+        comenzada = true;
+
+        foreach (GameObject obj in cerrarAlEntrar)
+            if (obj != null) obj.SetActive(true);
+
+        if (gestorRondas != null && string.IsNullOrEmpty(zonaArena) == false)
+            gestorRondas.SoloZona(zonaArena);
+
+        AparecerJefe();
+
+        if (hud != null) hud.MostrarAviso("¡" + nombreJefe.ToUpper() + "!");
+        eventos.alComenzarPelea.Invoke();
+    }
+
+    private void AparecerJefe()
+    {
+        if (prefabJefe == null || puntoAparicion == null)
+        {
+            Debug.LogError("PeleaJefe: falta asignar Prefab Jefe o Punto Aparicion.");
+            return;
+        }
+
+        Vector3 pos = puntoAparicion.position;
+        if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 1f, NavMesh.AllAreas))
+            pos = hit.position;
+
+        if (efectoAparicion != null)
+            Destroy(Instantiate(efectoAparicion, pos, Quaternion.identity), 3f);
+
+        GameObject obj = Instantiate(prefabJefe, pos, puntoAparicion.rotation);
+
+        ControladorZombie ctrl = obj.GetComponent<ControladorZombie>();
+        if (ctrl != null)
+        {
+            ctrl.detectarAlAparecer = true;
+            ctrl.nuncaOlvidar = true;
+        }
+
+        jefe = obj.GetComponent<EstadisticasPersonaje>();
+        if (jefe != null)
+        {
+            jefe.eventos.alMorir.AddListener(Victoria);
+            if (hud != null) hud.MostrarJefe(jefe, nombreJefe);
+        }
+    }
+
+    private void Victoria()
+    {
+        if (terminada) return;
+        terminada = true;
+
+        if (gestorRondas != null) gestorRondas.Detener();
+
+        if (matarZombiesAlGanar)
+        {
+            foreach (ControladorZombie z in FindObjectsByType<ControladorZombie>(FindObjectsSortMode.None))
+            {
+                if (z.estadisticas != null && z.estadisticas != jefe && z.estadisticas.estaVivo)
+                    z.estadisticas.CalcularDanio(999999f);
+            }
+        }
+
+        if (hud != null)
+        {
+            hud.OcultarJefe();
+            hud.MostrarAviso("¡VICTORIA!");
+        }
+        eventos.alDerrotarJefe.Invoke();
+    }
+
+    [System.Serializable]
+    public struct Eventos
+    {
+        public UnityEvent alComenzarPelea;
+        public UnityEvent alDerrotarJefe;
+    }
+}
