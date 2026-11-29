@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
 
-// Pelea con el jefe final (el gemelo oscuro del Capitan). Va en ZonaJefe.
+// Pelea con el jefe final
 [RequireComponent(typeof(Collider))]
 public class PeleaJefe : MonoBehaviour
 {
@@ -20,10 +20,13 @@ public class PeleaJefe : MonoBehaviour
     public string zonaArena = "Arena";
     
     public GameObject[] cerrarAlEntrar;
-    [Tooltip("Segundos antes de cerrar la puerta, para que el Capitán alcance a entrar.")]
     public float retrasoCierre = 2f;
     
     public bool matarZombiesAlGanar = true;
+
+    [Header("Cinemática (opcional)")]
+    public GestorCinematica cinematica;
+    public GameObject jefeCinematica;
 
     [Header("Referencias")]
     public HUDJuego hud;
@@ -67,6 +70,22 @@ public class PeleaJefe : MonoBehaviour
         if (gestorRondas != null && string.IsNullOrEmpty(zonaArena) == false)
             gestorRondas.SoloZona(zonaArena);
 
+        if (cinematica != null)
+        {
+            cinematica.eventos.alTerminar.AddListener(EmpezarCombate);
+            cinematica.Reproducir();
+        }
+        else
+        {
+            EmpezarCombate();
+        }
+    }
+
+    private void EmpezarCombate()
+    {
+        if (cinematica != null) cinematica.eventos.alTerminar.RemoveListener(EmpezarCombate);
+        if (jefeCinematica != null) jefeCinematica.SetActive(false);
+
         AparecerJefe();
 
         if (hud != null) hud.MostrarAviso("¡" + nombreJefe.ToUpper() + "!");
@@ -79,8 +98,7 @@ public class PeleaJefe : MonoBehaviour
         foreach (GameObject obj in cerrarAlEntrar)
             if (obj != null) obj.SetActive(true);
 
-        // Esperamos a que el NavMesh se actualice con la puerta cerrada
-        // y traemos a la arena a los zombies que quedaron afuera
+    
         yield return new WaitForSeconds(0.5f);
         if (gestorRondas != null) gestorRondas.ReubicarZombiesSinCamino();
     }

@@ -54,7 +54,7 @@ public class Relampagos : MonoBehaviour
 
     IEnumerator _Trueno()
     {
-        yield return new WaitForSeconds(retrasoTrueno);
+        yield return new WaitForSecondsRealtime(retrasoTrueno);
         AudioClip clip = truenos[Random.Range(0, truenos.Length)];
         if (clip != null)
         {
@@ -68,19 +68,30 @@ public class Relampagos : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(Random.Range(esperaMinima, esperaMaxima));
-            alRelampago.Invoke();
-            if (truenos != null && truenos.Length > 0) StartCoroutine(_Trueno());
+            yield return _Destello();
+        }
+    }
 
-            int parpadeos = Random.Range(1, parpadeosMaximos + 1);
-            for (int i = 0; i < parpadeos; i++)
-            {
-                luz.intensity = intensidadDestello * Random.Range(0.6f, 1f);
-                luz.color = colorDestello;
-                yield return new WaitForSeconds(Random.Range(0.04f, 0.1f));
-                luz.intensity = intensidadBase;
-                luz.color = colorBase;
-                yield return new WaitForSeconds(Random.Range(0.05f, 0.2f));
-            }
+
+    public void Destello()
+    {
+        StartCoroutine(_Destello());
+    }
+
+    IEnumerator _Destello()
+    {
+        alRelampago.Invoke();
+        if (truenos != null && truenos.Length > 0) StartCoroutine(_Trueno());
+
+        int parpadeos = Random.Range(1, parpadeosMaximos + 1);
+        for (int i = 0; i < parpadeos; i++)
+        {
+            luz.intensity = intensidadDestello * Random.Range(0.6f, 1f);
+            luz.color = colorDestello;
+            yield return new WaitForSecondsRealtime(Random.Range(0.04f, 0.1f));
+            luz.intensity = intensidadBase;
+            luz.color = colorBase;
+            yield return new WaitForSecondsRealtime(Random.Range(0.05f, 0.2f));
         }
     }
 }

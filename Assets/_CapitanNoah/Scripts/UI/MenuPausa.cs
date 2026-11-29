@@ -56,6 +56,7 @@ public class MenuPausa : MonoBehaviour
     public void Pausar()
     {
         if (gestorJuego != null && gestorJuego.juegoTerminado) return;
+        if (GestorCinematica.enCurso) return; // durante una cinemática no se pausa
 
         pausado = true;
         Time.timeScale = 0f;
