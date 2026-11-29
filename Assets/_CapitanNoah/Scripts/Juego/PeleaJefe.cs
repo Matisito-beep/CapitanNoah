@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
@@ -19,6 +20,8 @@ public class PeleaJefe : MonoBehaviour
     public string zonaArena = "Arena";
     
     public GameObject[] cerrarAlEntrar;
+    [Tooltip("Segundos antes de cerrar la puerta, para que el Capitán alcance a entrar.")]
+    public float retrasoCierre = 2f;
     
     public bool matarZombiesAlGanar = true;
 
@@ -52,8 +55,7 @@ public class PeleaJefe : MonoBehaviour
         if (comenzada) return;
         comenzada = true;
 
-        foreach (GameObject obj in cerrarAlEntrar)
-            if (obj != null) obj.SetActive(true);
+        StartCoroutine(_CerrarPuerta());
 
         if (gestorRondas != null && string.IsNullOrEmpty(zonaArena) == false)
             gestorRondas.SoloZona(zonaArena);
@@ -62,6 +64,13 @@ public class PeleaJefe : MonoBehaviour
 
         if (hud != null) hud.MostrarAviso("¡" + nombreJefe.ToUpper() + "!");
         eventos.alComenzarPelea.Invoke();
+    }
+
+    IEnumerator _CerrarPuerta()
+    {
+        yield return new WaitForSeconds(retrasoCierre);
+        foreach (GameObject obj in cerrarAlEntrar)
+            if (obj != null) obj.SetActive(true);
     }
 
     private void AparecerJefe()

@@ -97,6 +97,8 @@ public class HUDJuego : MonoBehaviour
         rtNombre.anchoredPosition = new Vector2(0f, 42f);
         rtNombre.sizeDelta = new Vector2(760f, 44f);
         TextMeshProUGUI texto = nombre.AddComponent<TextMeshProUGUI>();
+        // Misma fuente que el aviso de ronda
+        if (textoAviso != null) texto.font = textoAviso.font;
         texto.fontSize = 30;
         texto.fontStyle = FontStyles.Bold;
         texto.alignment = TextAlignmentOptions.Center;
