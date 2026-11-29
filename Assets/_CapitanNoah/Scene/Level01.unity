@@ -6181,7 +6181,7 @@ MonoBehaviour:
   ambiente: {fileID: 8300000, guid: 9145a77b8b967ee4cb51c45c74606091, type: 3}
   volumenAmbiente: 0.089
   musica: {fileID: 8300000, guid: f258a74fc4fccf346b4149c95e4cd2f7, type: 3}
-  musicaJefe: {fileID: 0}
+  musicaJefe: {fileID: 8300000, guid: d2a8f310ed87cf74fb0d9d180802a711, type: 3}
   volumenMusica: 0.083
   duracionFundido: 2
 --- !u!1001 &334818309

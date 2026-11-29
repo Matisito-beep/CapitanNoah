@@ -652,13 +652,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb87af97c1eb94b42baa4b51878cafd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SonidosZombie
-  grunidos: []
-  ataques: []
-  golpes: []
-  muertes: []
+  grunidos:
+  - {fileID: 8300000, guid: 8704582917c7f0d4f9ab17c7bde50200, type: 3}
+  - {fileID: 8300000, guid: c74fa43f530d82d4bb2ded552600716d, type: 3}
+  ataques:
+  - {fileID: 8300000, guid: 8fa9f4c153405a142b2bfc2afc20328a, type: 3}
+  - {fileID: 8300000, guid: 58bba54449278ab4a80405d0d39c298c, type: 3}
+  golpes:
+  - {fileID: 8300000, guid: fd56a45776246c64bb46da4ba4ae4498, type: 3}
+  - {fileID: 8300000, guid: ec07c32337cefe14db387b7de432bef5, type: 3}
+  muertes:
+  - {fileID: 8300000, guid: 50c68c10f67ebc747a345c3367d46851, type: 3}
   esperaMinimaGrunido: 3
   esperaMaximaGrunido: 8
-  volumenGrunidos: 0.6
+  volumenGrunidos: 0.2
   pitchMinimo: 0.9
   pitchMaximo: 1.1
   distanciaMinima: 1
