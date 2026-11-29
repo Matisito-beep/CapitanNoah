@@ -137,6 +137,24 @@ public class GestorRondas : MonoBehaviour
             zona.activa = zona.nombre == nombreZona;
     }
 
+    // Los zombies vivos que ya no pueden llegar al jugador (por ejemplo,
+    // quedaron fuera de la arena al cerrarse la puerta) se mueven a un punto de las zonas activas
+    public void ReubicarZombiesSinCamino()
+    {
+        if (jugador == null) return;
+        NavMeshPath camino = new NavMeshPath();
+
+        for (int i = seguimientos.Count - 1; i >= 0; i--)
+        {
+            Seguimiento seg = seguimientos[i];
+            if (seg.zombie == null || seg.zombie.estado == ControladorZombie.Estado.muerto) continue;
+
+            bool llega = NavMesh.CalculatePath(seg.zombie.transform.position, jugador.position, NavMesh.AllAreas, camino)
+                         && camino.status == NavMeshPathStatus.PathComplete;
+            if (llega == false) Reubicar(seg);
+        }
+    }
+
     private ZonaSpawn BuscarZona(string nombreZona)
     {
         foreach (ZonaSpawn zona in zonas)

@@ -43,6 +43,13 @@ public class PeleaJefe : MonoBehaviour
         if (hud == null) hud = FindFirstObjectByType<HUDJuego>();
     }
 
+    void Start()
+    {
+        // La zona de la arena queda apagada hasta que empiece la pelea
+        if (gestorRondas != null && string.IsNullOrEmpty(zonaArena) == false)
+            gestorRondas.DesactivarZona(zonaArena);
+    }
+
     void OnTriggerEnter(Collider other)
     {
         if (comenzada) return;
@@ -71,6 +78,11 @@ public class PeleaJefe : MonoBehaviour
         yield return new WaitForSeconds(retrasoCierre);
         foreach (GameObject obj in cerrarAlEntrar)
             if (obj != null) obj.SetActive(true);
+
+        // Esperamos a que el NavMesh se actualice con la puerta cerrada
+        // y traemos a la arena a los zombies que quedaron afuera
+        yield return new WaitForSeconds(0.5f);
+        if (gestorRondas != null) gestorRondas.ReubicarZombiesSinCamino();
     }
 
     private void AparecerJefe()

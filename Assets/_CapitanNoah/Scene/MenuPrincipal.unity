@@ -2472,6 +2472,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1801539324}
   - {fileID: 500999661}
   - {fileID: 2110765876}
   - {fileID: 1290684769}
@@ -2480,7 +2481,6 @@ RectTransform:
   - {fileID: 1494504846}
   - {fileID: 1697469053}
   - {fileID: 1507534445}
-  - {fileID: 1801539324}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

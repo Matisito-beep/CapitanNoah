@@ -14766,10 +14766,10 @@ MonoBehaviour:
   - {fileID: 149329163}
   zonaQueActiva: 
   sonidoAbrir: {fileID: 8300000, guid: c3488a9a35fe90e4abbce47b494427cc, type: 3}
-  sonidoSinOro: {fileID: 0}
-  volumen: 0.9
-  gestorRondas: {fileID: 0}
-  hud: {fileID: 0}
+  sonidoSinOro: {fileID: 8300000, guid: f5d1570b105023c438c8ca3f1ac270d1, type: 3}
+  volumen: 0.5
+  gestorRondas: {fileID: 839005892}
+  hud: {fileID: 971696903}
   accionInteractuar: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   abierta: 0
   progreso: 0
@@ -31682,7 +31682,7 @@ GameObject:
   - component: {fileID: 1867504115}
   - component: {fileID: 1867504114}
   - component: {fileID: 1867504116}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Graveyard Ground (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -34505,7 +34505,7 @@ MonoBehaviour:
   - {fileID: 767348863}
   zonaQueActiva: Zona1
   sonidoAbrir: {fileID: 8300000, guid: c3488a9a35fe90e4abbce47b494427cc, type: 3}
-  sonidoSinOro: {fileID: 0}
+  sonidoSinOro: {fileID: 8300000, guid: f5d1570b105023c438c8ca3f1ac270d1, type: 3}
   volumen: 0.9
   gestorRondas: {fileID: 839005892}
   hud: {fileID: 971696903}
@@ -37867,10 +37867,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f40e477ba601d5a47a43f30f03933fba, type: 3}
   - {fileID: 8300000, guid: 400030e382e108e4cb7a9bbc5593b68d, type: 3}
   - {fileID: 8300000, guid: 78c718cc0db62d048a842a83c518a7f5, type: 3}
-  dolor: []
+  dolor:
+  - {fileID: 8300000, guid: 05193082987b62c4b822dbc3e9ed6949, type: 3}
   pocion:
   - {fileID: 8300000, guid: 9035b0c5a3d8de74ea5c62b47ac4d9f0, type: 3}
-  muerte: []
+  muerte:
+  - {fileID: 8300000, guid: ea3962188e924c44e902df5d1a2bf95f, type: 3}
+  - {fileID: 8300000, guid: ef68f4f54a973b84289e9d3993e9f597, type: 3}
   volumenEspadazo: 0.45
   volumenImpacto: 0.432
   volumenBloqueo: 0.387
