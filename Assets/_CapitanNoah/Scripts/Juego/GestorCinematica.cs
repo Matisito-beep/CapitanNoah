@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using Unity.Cinemachine;
 
+// Reproduce una cinemática hecha con Timeline. Va en el mismo objeto que el Playable Director.
+// Mientras dura: quita el control al jugador, oculta lo que se indique y permite saltarla.
 [RequireComponent(typeof(PlayableDirector))]
 public class GestorCinematica : MonoBehaviour
 {
@@ -11,12 +13,17 @@ public class GestorCinematica : MonoBehaviour
 
     [Header("Reproducción")]
     public bool reproducirAlIniciar = false;
+    [Tooltip("Congela el juego (zombies, rondas) mientras dura. La cinemática sigue corriendo.")]
     public bool congelarJuego = false;
+    [Tooltip("Al reintentar la partida no se vuelve a mostrar (se salta sola)")]
     public bool soloLaPrimeraVez = false;
 
     [Header("Objetos")]
+    [Tooltip("Se apagan durante la cinemática (HUD, etc.)")]
     public GameObject[] desactivarDurante;
+    [Tooltip("Se vuelven invisibles durante la cinemática, pero siguen funcionando (el Noah jugable)")]
     public GameObject[] ocultarDurante;
+    [Tooltip("Solo existen durante la cinemática (Noah de cinemática, moto, franjas negras, textos)")]
     public GameObject[] activarDurante;
 
     [Header("Saltar")]
@@ -145,6 +152,13 @@ public class GestorCinematica : MonoBehaviour
 
         if (jugador != null) jugador.ControlActivo = true;
         eventos.alTerminar.Invoke();
+    }
+
+    // Para llamarlo con un Signal desde el Timeline: vuelve a mostrar lo que estaba en "Ocultar Durante"
+    // antes de que termine la cinemática (por ejemplo, el Noah jugable de pie junto a la moto)
+    public void MostrarOcultos()
+    {
+        MostrarRenderers(true);
     }
 
     private void MostrarRenderers(bool mostrar)
