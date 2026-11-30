@@ -527,12 +527,12 @@ MonoBehaviour:
   nuncaOlvidar: 0
   velocidadPersecucion: 1.2
   velocidadGiro: 360
-  rangoAtaque: 0.8
+  rangoAtaque: 0.7
   danio: 10
   momentoGolpe: 0.5
-  tiempoEntreAtaques: 1.5
-  probabilidadMareo: 0.2
-  duracionMareo: 1.5
+  tiempoEntreAtaques: 2
+  probabilidadMareo: 0.25
+  duracionMareo: 1.2
   tiempoAturdido: 0.4
   tiempoDesaparecer: 4
   distancia: 100

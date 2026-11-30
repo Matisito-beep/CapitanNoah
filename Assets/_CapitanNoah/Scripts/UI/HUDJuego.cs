@@ -144,14 +144,25 @@ public class HUDJuego : MonoBehaviour
         if (textoPociones != null) textoPociones.text = "Pociones: " + pociones + "  [Q]";
     }
 
+    // Durante la batalla final las rondas siguen (para que salgan zombies),pero no se anuncian
+    [HideInInspector] public bool batallaFinal = false;
+
+    public void EmpezarBatallaFinal()
+    {
+        batallaFinal = true;
+        if (textoRonda != null) textoRonda.text = "Batalla final";
+    }
+
     private void AlComenzarRonda(int ronda)
     {
+        if (batallaFinal) return;
         if (textoRonda != null) textoRonda.text = "Ronda " + ronda;
         MostrarAviso("RONDA " + ronda);
     }
 
     private void AlTerminarRonda(int ronda)
     {
+        if (batallaFinal) return;
         MostrarAviso("Ronda " + ronda + " superada");
     }
 

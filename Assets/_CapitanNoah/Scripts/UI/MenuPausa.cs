@@ -13,6 +13,9 @@ public class MenuPausa : MonoBehaviour
 
     public bool pausado = false;
 
+    [Header("Presentación")]
+    public int oroDemo = 500;
+
     void Awake()
     {
         if (panel != null) panel.SetActive(false);
@@ -88,6 +91,13 @@ public class MenuPausa : MonoBehaviour
         pausado = false;
         AudioListener.pause = false;
         if (gestorJuego != null) gestorJuego.IrAlMenu();
+    }
+
+    //  entrega oro para pasar las puertas rapido 
+    public void DarOroDemo()
+    {
+        InventarioJugador inventario = FindFirstObjectByType<InventarioJugador>();
+        if (inventario != null) inventario.AgregarOro(oroDemo);
     }
 
     public void Salir()

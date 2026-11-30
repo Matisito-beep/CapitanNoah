@@ -20,13 +20,18 @@ public class PeleaJefe : MonoBehaviour
     public string zonaArena = "Arena";
     
     public GameObject[] cerrarAlEntrar;
+
     public float retrasoCierre = 2f;
     
     public bool matarZombiesAlGanar = true;
 
+
+    public string mensajeVictoria = "¡La maldición se ha roto!";
+
     [Header("Cinemática (opcional)")]
     public GestorCinematica cinematica;
     public GameObject jefeCinematica;
+    public Transform puntoJugadorArena;
 
     [Header("Referencias")]
     public HUDJuego hud;
@@ -64,8 +69,19 @@ public class PeleaJefe : MonoBehaviour
     {
         if (comenzada) return;
         comenzada = true;
+        if (hud != null) hud.EmpezarBatallaFinal();
 
-        StartCoroutine(_CerrarPuerta());
+        if (cinematica != null)
+        {
+            // la puerta se cierra al tiro y el Capitan queda adentro
+            MoverJugadorAdentro();
+            CerrarPuerta();
+            StartCoroutine(_TraerZombies());
+        }
+        else
+        {
+            StartCoroutine(_CerrarPuerta());
+        }
 
         if (gestorRondas != null && string.IsNullOrEmpty(zonaArena) == false)
             gestorRondas.SoloZona(zonaArena);
@@ -92,13 +108,39 @@ public class PeleaJefe : MonoBehaviour
         eventos.alComenzarPelea.Invoke();
     }
 
+    private void MoverJugadorAdentro()
+    {
+        if (puntoJugadorArena == null) return;
+        InventarioJugador inventario = FindFirstObjectByType<InventarioJugador>();
+        if (inventario == null) return;
+
+        Transform jugador = inventario.transform;
+        CharacterController cc = jugador.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        jugador.SetPositionAndRotation(puntoJugadorArena.position,
+            Quaternion.Euler(0f, puntoJugadorArena.eulerAngles.y, 0f));
+        if (cc != null) cc.enabled = true;
+    }
+
+    private void CerrarPuerta()
+    {
+        foreach (GameObject obj in cerrarAlEntrar)
+            if (obj != null) obj.SetActive(true);
+    }
+
+    IEnumerator _TraerZombies()
+    {
+        yield return new WaitForSeconds(0.5f);
+        if (gestorRondas != null) gestorRondas.ReubicarZombiesSinCamino();
+    }
+
     IEnumerator _CerrarPuerta()
     {
         yield return new WaitForSeconds(retrasoCierre);
         foreach (GameObject obj in cerrarAlEntrar)
             if (obj != null) obj.SetActive(true);
 
-    
+        // Esperamos a que el NavMesh se actualice con la puerta cerrada y traemos a la arena a los zombies que quedaron afuera
         yield return new WaitForSeconds(0.5f);
         if (gestorRondas != null) gestorRondas.ReubicarZombiesSinCamino();
     }
@@ -154,7 +196,7 @@ public class PeleaJefe : MonoBehaviour
         if (hud != null)
         {
             hud.OcultarJefe();
-            hud.MostrarAviso("¡VICTORIA!");
+            hud.MostrarAviso(mensajeVictoria);
         }
         eventos.alDerrotarJefe.Invoke();
     }

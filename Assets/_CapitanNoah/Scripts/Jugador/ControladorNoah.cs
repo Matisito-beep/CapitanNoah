@@ -24,6 +24,7 @@ public class ControladorNoah : MonoBehaviour
 
     public ObjetivoGolpe objetivoGolpe;
     public GameObject efectoMareo;
+    public float inmunidadMareo = 2.5f;
 
     [Header("Eventos")]
     public UnityEvent alAtacar;
@@ -72,6 +73,7 @@ public class ControladorNoah : MonoBehaviour
     private static readonly int hashMuerto = Animator.StringToHash("Muerto");
     private static readonly int hashMareado = Animator.StringToHash("Mareado");
     private Coroutine rutinaMareo;
+    private float finInmunidadMareo = 0f;
 
     private void Awake()
     {
@@ -149,6 +151,7 @@ public class ControladorNoah : MonoBehaviour
         {
             tiempoAtaque -= Time.deltaTime;
             // si el ataque termino, la espada deja de hacer daño
+
             if (tiempoAtaque <= 0f)
             {
                 DesactivaArma();
@@ -192,7 +195,7 @@ public class ControladorNoah : MonoBehaviour
 
         if (entrada.sqrMagnitude > 0.01f && !Atacando)
         {
-            //  W adelante, S atrás, A/D a los lados
+            //  W adelante, S atras, A/D a los lados
             Vector3 direccion = transform.forward * entrada.y + transform.right * entrada.x;
             direccionMovimiento = Vector3.ClampMagnitude(direccion, 1f).normalized;
             caminandoAtras = entrada.y < -0.1f;
@@ -263,7 +266,7 @@ public class ControladorNoah : MonoBehaviour
     public void RecibirGolpe(float danio)
     {
         if (Muerto || animator == null) return;
-        // Si se cubre con el escudo o ya está mareado, no se interrumpe esa animación
+        // Si se cubre con el escudo o ya esta mareado, no se interrumpe esa animacion
         if (Defendiendo || Mareado) return;
 
         tiempoAtaque = 0f;
@@ -274,6 +277,7 @@ public class ControladorNoah : MonoBehaviour
     public void Marear(float duracion)
     {
         if (Muerto || duracion <= 0f) return;
+        if (Mareado || Time.time < finInmunidadMareo) return; // ya mareado o recién recuperado
         if (rutinaMareo != null) StopCoroutine(rutinaMareo);
         rutinaMareo = StartCoroutine(_Marear(duracion));
     }
@@ -292,6 +296,7 @@ public class ControladorNoah : MonoBehaviour
 
         yield return new WaitForSeconds(duracion);
 
+        finInmunidadMareo = Time.time + inmunidadMareo;
         Mareado = false;
         if (efectoMareo != null) efectoMareo.SetActive(false);
         if (animator != null) animator.SetBool(hashMareado, false);

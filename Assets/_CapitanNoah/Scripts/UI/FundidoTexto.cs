@@ -1,10 +1,6 @@
 using System.Collections;
 using UnityEngine;
 
-// Fundido de entrada y salida para los textos de una cinemática.
-// Se usa con una pista "Activation Track" del Timeline: cuando el Timeline activa el objeto,
-// el texto aparece de a poco; antes de que termine "duracion", desaparece de a poco.
-// La duración del clip de activación en el Timeline debe ser igual a "duracion".
 [RequireComponent(typeof(CanvasGroup))]
 public class FundidoTexto : MonoBehaviour
 {

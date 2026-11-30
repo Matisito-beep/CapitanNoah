@@ -309,10 +309,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 1
+  m_Radius: 0.35
+  m_Height: 1.8
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.9, z: 0}
 --- !u!195 &252039749368976125
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -421,13 +421,13 @@ MonoBehaviour:
   rangoOido: 3
   rangoOlvido: 25
   nuncaOlvidar: 0
-  velocidadPersecucion: 1.2
+  velocidadPersecucion: 1
   velocidadGiro: 360
-  rangoAtaque: 0.5
+  rangoAtaque: 0.4
   danio: 2
   momentoGolpe: 0.5
   tiempoEntreAtaques: 2.5
-  probabilidadMareo: 0.25
+  probabilidadMareo: 0.15
   duracionMareo: 1
   tiempoAturdido: 0.3
   tiempoDesaparecer: 4
