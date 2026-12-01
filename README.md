@@ -102,7 +102,7 @@ Assets/_CapitanNoah/
 | `HUDJuego` | Vida, oro, pociones, ronda y barra del jefe |
 | `MenuPrincipal`, `MenuPausa`, `CargadorEscenas`, `PantallaResumen` | Menús y pantallas del juego |
 
-## Opción para la presentación
+## Opción para prueba rapida
 
 El menú de pausa incluye un botón que entrega **+500 de oro**, para mostrar rápidamente la apertura de puertas y la pelea contra el jefe durante una demostración en vivo.
 
